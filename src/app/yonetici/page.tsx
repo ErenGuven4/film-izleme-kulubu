@@ -1,14 +1,68 @@
+import GorevFormu from "@/components/GorevFormu"; // Görev formu
+import RozetFormu from "@/components/RozetFormu"; // Rozet formu
+import { kosulAdlari } from "@/lib/kosullar"; // Koşulların Türkçe adları
+import { prisma } from "@/lib/prisma"; // Veritabanı bağlantısı
 import { yoneticiGerekli } from "@/lib/yetki"; // Yönetici kontrolü
 
-// Yönetici paneli
+// Yönetici paneli: rozet ve görev ekleme, düzenleme, silme
 export default async function Yonetici() {
   await yoneticiGerekli(); // Yönetici olmayanı sayfadan çıkarır
+
+  // Rozetleri, görevleri ve filmleri aynı anda getirir
+  const [rozetler, gorevler, filmler] = await Promise.all([
+    prisma.badge.findMany({ orderBy: { id: "asc" } }),
+    prisma.quest.findMany({ orderBy: { endsAt: "asc" } }),
+    prisma.film.findMany({ orderBy: { title: "asc" } }),
+  ]);
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-12">
       <h1 className="text-2xl font-bold">Yönetici paneli</h1>
-      {/* Rozet ve görev yönetimi sonraki adımda buraya gelecek */}
-      <p className="mt-4">Rozet ve görev yönetimi yakında burada.</p>
+
+      {/* Büyük ekranda iki sütun, küçük ekranda tek sütun */}
+      <div className="mt-6 grid gap-10 lg:grid-cols-2">
+        <section>
+          <h2 className="text-xl font-semibold">Rozetler</h2>
+          {/* Tıklanınca açılan ekleme formu */}
+          <details className="satir">
+            <summary className="cursor-pointer font-semibold">+ Yeni rozet</summary>
+            <RozetFormu />
+          </details>
+          {/* Her rozet bir satır, tıklanınca düzenleme formu açılır */}
+          {rozetler.map((rozet) => (
+            <details key={rozet.id} className="satir">
+              <summary className="cursor-pointer">
+                {rozet.icon} {rozet.name}{" "}
+                <span className="text-sm text-zinc-600 dark:text-zinc-400">({kosulAdlari[rozet.condition]}: {rozet.target})</span>
+              </summary>
+              {/* key değişince form yeni bilgilerle baştan kurulur */}
+              <RozetFormu key={JSON.stringify(rozet)} rozet={rozet} />
+            </details>
+          ))}
+        </section>
+
+        <section>
+          <h2 className="text-xl font-semibold">Görevler</h2>
+          {/* Tıklanınca açılan ekleme formu */}
+          <details className="satir">
+            <summary className="cursor-pointer font-semibold">+ Yeni görev</summary>
+            <GorevFormu filmler={filmler} />
+          </details>
+          {/* Her görev bir satır, tıklanınca düzenleme formu açılır */}
+          {gorevler.map((gorev) => (
+            <details key={gorev.id} className="satir">
+              <summary className="cursor-pointer">
+                {gorev.title}{" "}
+                <span className="text-sm text-zinc-600 dark:text-zinc-400">
+                  (+{gorev.reward} puan, bitiş: {gorev.endsAt.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" })})
+                </span>
+              </summary>
+              {/* key değişince form yeni bilgilerle baştan kurulur */}
+              <GorevFormu key={JSON.stringify(gorev)} gorev={gorev} filmler={filmler} />
+            </details>
+          ))}
+        </section>
+      </div>
     </main>
   );
 }
