@@ -13,6 +13,7 @@ export default async function UstMenu() {
         <Link href="/" className="mr-auto font-bold">🎬 Film Kulübü</Link>
         {uye ? (
           <>
+            <Link href="/liderlik">Liderlik</Link>
             {/* Yönetici bağlantısını yalnızca yöneticiler görür */}
             {uye.role === "ADMIN" && <Link href="/yonetici">Yönetici</Link>}
             <span>{uye.name}</span>
