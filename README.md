@@ -1,36 +1,202 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🎬 Film İzleme Kulübü
 
-## Getting Started
+Web Programlama dersi final projesi. Film izlemeyi puan, seviye ve rozetlerle daha eğlenceli hale getiren bir kulüp uygulaması.
 
-First, run the development server:
+> **Durum:** Proje geliştirme aşamasında. Film kaydı, puan hesabı, profil ve bildirimler henüz eklenmedi.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Canlı adres:** _yayına alınınca eklenecek_
+- **Demo hesapları:** _yayına alınınca eklenecek_
+
+## Amaç ve hedef kullanıcı
+
+Uygulama, film izlemeyi seven üniversite öğrencileri için. Üyeler izledikleri filmleri kaydeder, yorum yazar ve yöneticinin eklediği görevlere katılır. Yaptıkları her eylem puan kazandırır; puanlarla seviye atlar, koşulları sağlayınca rozet kazanır ve liderlik tablosunda yarışırlar.
+
+## Kurulum ve yerelde çalıştırma
+
+Gerekenler: Node.js ve bir PostgreSQL veritabanı (örneğin ücretsiz [Neon](https://neon.tech)).
+
+1. Projeyi indir ve paketleri kur:
+
+   ```bash
+   git clone https://github.com/ErenGuven4/film-izleme-kulubu.git
+   cd film-izleme-kulubu
+   npm install
+   ```
+
+2. `.env.example` dosyasını `.env` adıyla kopyala ve içini doldur:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   | Değişken | Açıklama |
+   |---|---|
+   | `DATABASE_URL` | PostgreSQL veritabanının adresi |
+   | `AUTH_SECRET` | Oturumları imzalayan gizli anahtar (`openssl rand -base64 32` ile üretilir) |
+
+3. Tabloları oluştur ve örnek veriyi yükle:
+
+   ```bash
+   npx prisma migrate deploy
+   npx prisma db seed
+   ```
+
+4. Uygulamayı başlat ve [http://localhost:3000](http://localhost:3000) adresini aç:
+
+   ```bash
+   npm run dev
+   ```
+
+## ER diyagramı
+
+```mermaid
+erDiagram
+    User ||--o{ Watch : "izler"
+    Film ||--o{ Watch : "izlenir"
+    User ||--o{ PointLog : "puan kazanır"
+    User ||--o{ UserBadge : "rozet kazanır"
+    Badge ||--o{ UserBadge : "verilir"
+    User ||--o{ UserQuest : "görev tamamlar"
+    Quest ||--o{ UserQuest : "tamamlanır"
+    Film |o--o{ Quest : "bağlanır"
+
+    User {
+        Int id PK
+        String name
+        String email UK
+        String passwordHash
+        Role role
+        DateTime createdAt
+    }
+    Film {
+        Int id PK
+        String title
+        Int year
+        String genre
+    }
+    Watch {
+        Int id PK
+        Int userId FK
+        Int filmId FK
+        String review "boş olabilir"
+        DateTime createdAt
+    }
+    PointLog {
+        Int id PK
+        Int userId FK
+        Int points
+        String reason
+        DateTime createdAt
+    }
+    Badge {
+        Int id PK
+        String name UK
+        String description
+        String icon
+        BadgeCondition condition
+        Int target
+    }
+    UserBadge {
+        Int userId PK, FK
+        Int badgeId PK, FK
+        DateTime earnedAt
+    }
+    Quest {
+        Int id PK
+        String title
+        DateTime startsAt
+        DateTime endsAt
+        Int target
+        Int reward
+        String genre "boş olabilir"
+        Int filmId FK "boş olabilir"
+    }
+    UserQuest {
+        Int userId PK, FK
+        Int questId PK, FK
+        DateTime completedAt
+    }
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`Watch` tablosunda `userId` ve `filmId` birlikte, `Film` tablosunda `title` ve `year` birlikte benzersizdir.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Oyunlaştırma kuralları
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Bütün hesaplamalar sunucuda yapılır. Tarayıcı yalnızca yapılan eylemi gönderir, kaç puan kazanıldığına sunucu karar verir.
 
-## Learn More
+### Eylem → puan
 
-To learn more about Next.js, take a look at the following resources:
+| Eylem | Puan |
+|---|---|
+| Film izleme kaydı | 20 |
+| İzlenen filme en az 200 karakterlik yorum yazma | 30 |
+| Görev tamamlama | Yönetici belirler (haftanın filmi: 50) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Günde en fazla 2 film kaydedilebilir.
+- Aynı film ikinci kez puan getirmez, her filme bir yorum yazılabilir.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Seviye eşikleri
 
-## Deploy on Vercel
+| Seviye | Ad | Gereken toplam puan |
+|---|---|---|
+| 1 | Figüran | 0 |
+| 2 | Yardımcı Oyuncu | 100 |
+| 3 | Başrol | 300 |
+| 4 | Yönetmen | 600 |
+| 5 | Efsane | 1000 |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Rozet → koşul
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Rozet | Koşul |
+|---|---|
+| 🎬 İlk Film | 1 film izle |
+| ✍️ Eleştirmen | 10 yorum yaz |
+| 🧭 Tür Kâşifi | 5 farklı türde film izle |
+| ⏳ Zaman Yolcusu | 1980 öncesi 3 film izle |
+| 🏅 Kulüp Sadığı | 4 görev tamamla |
+
+Bunlar başlangıç rozetleridir, yönetici panelden rozet ekleyebilir veya değiştirebilir.
+
+### Seçilen ögeler
+
+- **Zorunlu:** puan, seviye, rozet, liderlik tablosu (bu hafta ve tüm zamanlar)
+- **Seçmeli:** süreli görevler, ilerleme çubuğu, anlık bildirim
+
+## Ekran görüntüleri
+
+_Sayfalar tamamlanınca eklenecek: mobil ve masaüstü, açık ve koyu tema._
+
+## Kim neyi geliştirdi
+
+| Eren Güven | Melih Atahan Akgün |
+|---|---|
+| Kayıt ve giriş | Film listesi, izleme kaydı ve yorum |
+| Roller ve yetki kontrolü | Puan, seviye, rozet ve görev hesabı |
+| Yönetici paneli (rozet ve görev yönetimi) | Oyuncu profili ve ilerleme çubuğu |
+| Liderlik tablosu ve Route Handler | Anlık bildirimler |
+
+Veritabanı şeması, seed verisi, yayına alma, README ve sunum ortak bölümdür.
+
+## Kullanılan araçlar
+
+### Şablon ve kütüphaneler
+
+| Araç | Ne için kullanıldı |
+|---|---|
+| create-next-app | Projenin başlangıç şablonu |
+| Next.js, React, TypeScript | Uygulamanın kendisi |
+| Tailwind CSS | Tasarım, responsive görünüm ve koyu tema |
+| Prisma | Veritabanı tabloları, migration ve sorgular |
+| Auth.js (NextAuth) | Giriş ve oturum |
+| bcryptjs | Parolaları hash'lemek |
+| Zod | Form ve API girdilerini sunucuda doğrulamak |
+
+### Yapay zekâ kullanımı
+
+Bu projede yapay zekâ aracı olarak **Claude Code** kullanıldı. Yararlanılan yerler:
+
+- Proje önerisi, oyunlaştırma kuralları ve veritabanı şemasının hazırlanması
+- Proje kurulumu, seed betiği, kayıt ve giriş, yönetici paneli ve liderlik tablosu kodlarının yazılması ve denenmesi
+- Kod içindeki açıklama satırları, commit açıklamaları ve bu README
+
+Konu seçimi, kapsam ve iş bölümü kararları grup üyelerine aittir.
