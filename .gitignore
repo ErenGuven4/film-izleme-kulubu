@@ -45,3 +45,7 @@ next-env.d.ts
 
 # Prisma'nın ürettiği kod
 /src/generated
+
+# yalnızca bilgisayarda kalan araç dosyaları
+/.claude/
+/AGENTS.md
