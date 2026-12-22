@@ -1,0 +1,121 @@
+// Prisma'nın TypeScript kodunu nereye üreteceğini belirler
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// PostgreSQL kullandığımızı belirtir (adres prisma.config.ts içinde)
+datasource db {
+  provider = "postgresql"
+}
+
+// Kullanıcı rolleri: oyuncu ve yönetici
+enum Role {
+  PLAYER
+  ADMIN
+}
+
+// Rozet koşulunun neyi saydığını belirler
+enum BadgeCondition {
+  FILM_COUNT // İzlenen film sayısı
+  REVIEW_COUNT // Yazılan yorum sayısı
+  GENRE_COUNT // İzlenen farklı tür sayısı
+  OLD_FILM_COUNT // İzlenen 1980 öncesi film sayısı
+  QUEST_COUNT // Tamamlanan görev sayısı
+}
+
+// Üyeler
+model User {
+  id           Int         @id @default(autoincrement()) // Otomatik artan numara
+  name         String // Görünen ad
+  email        String      @unique // Aynı e-posta ikinci kez kayıt olamaz
+  passwordHash String // Parolanın hash'lenmiş hali
+  role         Role        @default(PLAYER) // Yeni üye oyuncu olarak başlar
+  createdAt    DateTime    @default(now()) // Kayıt tarihi
+  watches      Watch[] // Üyenin izlediği filmler
+  pointLogs    PointLog[] // Üyenin puan geçmişi
+  badges       UserBadge[] // Üyenin rozetleri
+  quests       UserQuest[] // Üyenin tamamladığı görevler
+}
+
+// Filmler
+model Film {
+  id      Int     @id @default(autoincrement()) // Otomatik artan numara
+  title   String // Film adı
+  year    Int // Çıkış yılı
+  genre   String // Film türü
+  watches Watch[] // Bu filmin izlenme kayıtları
+  quests  Quest[] // Bu filme bağlı görevler
+
+  @@unique([title, year]) // Aynı film iki kez eklenemez
+}
+
+// İzleme kayıtları: kim hangi filmi izledi
+model Watch {
+  id        Int      @id @default(autoincrement()) // Otomatik artan numara
+  userId    Int // İzleyen üyenin numarası
+  filmId    Int // İzlenen filmin numarası
+  review    String? // Yorum (soru işareti: boş olabilir)
+  createdAt DateTime @default(now()) // Kayıt zamanı
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade) // Üyeye bağlar, üye silinirse kayıt da silinir
+  film      Film     @relation(fields: [filmId], references: [id]) // Filme bağlar
+
+  @@unique([userId, filmId]) // Bir üye aynı filmi iki kez kaydedemez
+}
+
+// Puan geçmişi: toplam puan buradaki satırların toplamıdır
+model PointLog {
+  id        Int      @id @default(autoincrement()) // Otomatik artan numara
+  userId    Int // Puanı kazanan üyenin numarası
+  points    Int // Kazanılan puan
+  reason    String // Puanın nedeni, örn. "Film izledi"
+  createdAt DateTime @default(now()) // Kazanma zamanı (haftalık sıralama için)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade) // Üyeye bağlar
+}
+
+// Rozetler: "condition" sayısı "target" değerine ulaşınca kazanılır
+model Badge {
+  id          Int            @id @default(autoincrement()) // Otomatik artan numara
+  name        String         @unique // Rozet adı
+  description String // Rozet açıklaması
+  icon        String // Rozet simgesi (emoji)
+  condition   BadgeCondition // Neyin sayılacağı
+  target      Int // Ulaşılması gereken sayı
+  users       UserBadge[] // Bu rozeti kazananlar
+}
+
+// Kim hangi rozeti kazandı
+model UserBadge {
+  userId   Int // Üyenin numarası
+  badgeId  Int // Rozetin numarası
+  earnedAt DateTime @default(now()) // Kazanma zamanı
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade) // Üyeye bağlar
+  badge    Badge    @relation(fields: [badgeId], references: [id], onDelete: Cascade) // Rozete bağlar
+
+  @@id([userId, badgeId]) // Aynı rozet bir üyeye bir kez verilir
+}
+
+// Yöneticinin tanımladığı süreli görevler
+model Quest {
+  id       Int         @id @default(autoincrement()) // Otomatik artan numara
+  title    String // Görev adı
+  startsAt DateTime // Başlangıç zamanı
+  endsAt   DateTime // Bitiş zamanı
+  target   Int         @default(1) // İzlenmesi gereken film sayısı
+  reward   Int // Ödül puanı
+  genre    String? // Doluysa yalnızca bu türdeki filmler sayılır
+  filmId   Int? // Doluysa yalnızca bu film sayılır (haftanın filmi)
+  film     Film?       @relation(fields: [filmId], references: [id]) // Filme bağlar
+  users    UserQuest[] // Görevi tamamlayanlar
+}
+
+// Kim hangi görevi tamamladı
+model UserQuest {
+  userId      Int // Üyenin numarası
+  questId     Int // Görevin numarası
+  completedAt DateTime @default(now()) // Tamamlama zamanı
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade) // Üyeye bağlar
+  quest       Quest    @relation(fields: [questId], references: [id], onDelete: Cascade) // Göreve bağlar
+
+  @@id([userId, questId]) // Görev ödülü bir üyeye bir kez verilir
+}
