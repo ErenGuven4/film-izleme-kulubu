@@ -1,4 +1,5 @@
 import type { Metadata } from "next"; // Sayfa bilgilerinin tipini getirir
+import UstMenu from "@/components/UstMenu"; // Üst menü
 import "./globals.css"; // Genel stilleri yükler
 
 // Tarayıcı sekmesinde görünen başlık ve açıklama
@@ -12,8 +13,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // Sayfa dilini Türkçe yapar
     <html lang="tr">
-      {/* children: o an açık olan sayfa */}
-      <body>{children}</body>
+      <body>
+        <UstMenu />
+        {/* children: o an açık olan sayfa */}
+        {children}
+      </body>
     </html>
   );
 }
