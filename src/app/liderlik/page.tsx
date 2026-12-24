@@ -8,7 +8,7 @@ export default async function Liderlik() {
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-12">
-      <h1 className="text-2xl font-bold">Liderlik tablosu</h1>
+      <h1 className="baslik text-3xl">Liderlik tablosu</h1>
       {/* Sayfa haftalık sıralamayla açılır */}
       <LiderlikTablosu ilk={await liderlikGetir("hafta")} uyeId={uye.id} />
     </main>

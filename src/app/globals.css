@@ -3,15 +3,53 @@
 
 /* Açık ve koyu temada sayfa renklerini belirler */
 body {
-  @apply bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100;
+  @apply bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100;
 }
 
-/* Formlardaki metin kutularının ortak görünümü */
-.kutu {
-  @apply w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900;
+/* Ortak görünümler (components katmanı: sayfadaki Tailwind sınıfları bunları değiştirebilir) */
+@layer components {
+  /* Formlardaki metin kutuları */
+  .kutu {
+    @apply w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900;
+  }
+
+  /* Liste satırları */
+  .satir {
+    @apply mt-3 rounded-lg border border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900;
+  }
+
+  /* Bilgi kartları */
+  .kart {
+    @apply overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900;
+  }
+
+  /* Menü bağlantıları, üzerine gelince sarı olur */
+  nav a {
+    @apply hover:text-amber-600 dark:hover:text-amber-400;
+  }
+
+  /* Sinema tabelası görünümlü başlıklar */
+  .baslik {
+    font-family: var(--font-baslik), serif;
+  }
+
+  /* Bildirim kartının aşağıdan yukarı gelmesi */
+  .gel {
+    animation: gel 0.4s ease-out;
+  }
 }
 
-/* Yönetici panelindeki liste satırlarının görünümü */
-.satir {
-  @apply mt-3 rounded-lg border border-zinc-200 px-4 py-3 dark:border-zinc-800;
+/* gel animasyonunun başlangıcı: saydam ve biraz aşağıda */
+@keyframes gel {
+  from {
+    opacity: 0;
+    transform: translateY(2rem) scale(0.95);
+  }
+}
+
+/* Hareketi azaltmak isteyenlerde animasyonu kapatır */
+@media (prefers-reduced-motion: reduce) {
+  .gel {
+    animation: none;
+  }
 }
