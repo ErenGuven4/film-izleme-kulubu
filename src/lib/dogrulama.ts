@@ -43,3 +43,9 @@ export const gorevSemasi = z
   .refine((g) => g.endsAt > g.startsAt, "Bitiş tarihi başlangıçtan önce olamaz")
   .refine((g) => !(g.genre && g.filmId), "Tür ya da film seç, ikisini birden seçme")
   .refine((g) => !g.filmId || g.target === 1, "Film seçilen görevde hedef 1 olmalı"); // Bir film yalnızca bir kez izlenebilir
+
+// Yorum formunun kuralları
+export const yorumSemasi = z.object({
+  filmId: idSemasi,
+  yorum: z.string().trim().min(200, "Yorum en az 200 karakter olmalı").max(2000, "Yorum en fazla 2000 karakter olabilir"),
+});
