@@ -1,19 +1,12 @@
 import { prisma } from "@/lib/prisma"; // Veritabanı bağlantısı
+import { seviyeBul } from "@/lib/seviye"; // Puandan seviyeyi bulur
+import { haftaBasi } from "@/lib/tarih"; // Pazartesi 00:00 anını bulur
 
 // Seçilebilen zaman aralıkları: bu hafta ve tüm zamanlar
 export type Aralik = "hafta" | "tum";
 
 // Tablodaki bir satır
-export type Satir = { id: number; ad: string; puan: number };
-
-// Bu haftanın pazartesi 00:00 anını bulur (Türkiye saatiyle)
-function haftaBasi() {
-  const ucSaat = 3 * 60 * 60 * 1000; // Türkiye, UTC'den 3 saat ileridedir
-  const gun = new Date(Date.now() + ucSaat); // Türkiye'deki şu an
-  gun.setUTCDate(gun.getUTCDate() - ((gun.getUTCDay() + 6) % 7)); // Pazartesiye geri gider
-  gun.setUTCHours(0, 0, 0, 0); // Saati gece yarısı yapar
-  return new Date(gun.getTime() - ucSaat); // Tekrar UTC'ye çevirir
-}
+export type Satir = { id: number; ad: string; puan: number; seviye: number };
 
 // En çok puan kazanan 20 üyeyi getirir
 export async function liderlikGetir(aralik: Aralik): Promise<Satir[]> {
@@ -26,16 +19,16 @@ export async function liderlikGetir(aralik: Aralik): Promise<Satir[]> {
     take: 20,
   });
 
-  // Sıralamadaki üyelerin adlarını getirir
+  // Sıralamadaki üyelerin adlarını ve bütün puanlarını getirir
   const uyeler = await prisma.user.findMany({
     where: { id: { in: toplamlar.map((t) => t.userId) } },
-    select: { id: true, name: true },
+    select: { id: true, name: true, pointLogs: { select: { points: true } } },
   });
 
-  // Puanlarla adları birleştirir
-  return toplamlar.map((t) => ({
-    id: t.userId,
-    ad: uyeler.find((uye) => uye.id === t.userId)?.name ?? "Silinmiş üye",
-    puan: t._sum.points ?? 0,
-  }));
+  // Puanları adlarla ve seviyelerle birleştirir (seviye her zaman toplam puana göredir)
+  return toplamlar.map((t) => {
+    const uye = uyeler.find((u) => u.id === t.userId);
+    const toplam = uye?.pointLogs.reduce((ara, kayit) => ara + kayit.points, 0) ?? 0;
+    return { id: t.userId, ad: uye?.name ?? "Silinmiş üye", puan: t._sum.points ?? 0, seviye: seviyeBul(toplam).no };
+  });
 }
