@@ -2,7 +2,7 @@
 
 Web Programlama dersi final projesi. Film izlemeyi puan, seviye ve rozetlerle daha eğlenceli hale getiren bir kulüp uygulaması.
 
-> **Durum:** Proje geliştirme aşamasında. Film kaydı, puan hesabı, profil ve bildirimler henüz eklenmedi.
+> **Durum:** Proje geliştirme aşamasında. Canlı adres henüz eklenmedi.
 
 - **Canlı adres:** _yayına alınınca eklenecek_
 - **Demo hesapları:** _yayına alınınca eklenecek_
@@ -33,6 +33,7 @@ Gerekenler: Node.js ve bir PostgreSQL veritabanı (örneğin ücretsiz [Neon](ht
    |---|---|
    | `DATABASE_URL` | PostgreSQL veritabanının adresi |
    | `AUTH_SECRET` | Oturumları imzalayan gizli anahtar (`openssl rand -base64 32` ile üretilir) |
+   | `YONETICI_PAROLA` | Demo yönetici hesabının parolası (en az 8 karakter), `db seed` komutu kullanır |
 
 3. Tabloları oluştur ve örnek veriyi yükle:
 
@@ -164,18 +165,39 @@ Bunlar başlangıç rozetleridir, yönetici panelden rozet ekleyebilir veya değ
 
 ## Ekran görüntüleri
 
-_Sayfalar tamamlanınca eklenecek: mobil ve masaüstü, açık ve koyu tema._
+Görüntülerdeki üyeler örnek veridir.
+
+### Masaüstü
+
+| Sayfa | Açık tema | Koyu tema |
+|---|---|---|
+| Ana sayfa | <img src="docs/ekran/anasayfa-masaustu-acik.jpg" alt="Açık tema" width="400"> | <img src="docs/ekran/anasayfa-masaustu-koyu.jpg" alt="Koyu tema" width="400"> |
+| Filmler | <img src="docs/ekran/filmler-masaustu-acik.jpg" alt="Açık tema" width="400"> | <img src="docs/ekran/filmler-masaustu-koyu.jpg" alt="Koyu tema" width="400"> |
+| Profil | <img src="docs/ekran/profil-masaustu-acik.jpg" alt="Açık tema" width="400"> | <img src="docs/ekran/profil-masaustu-koyu.jpg" alt="Koyu tema" width="400"> |
+| Liderlik tablosu | <img src="docs/ekran/liderlik-masaustu-acik.jpg" alt="Açık tema" width="400"> | <img src="docs/ekran/liderlik-masaustu-koyu.jpg" alt="Koyu tema" width="400"> |
+
+### Mobil
+
+| Sayfa | Açık tema | Koyu tema |
+|---|---|---|
+| Ana sayfa | <img src="docs/ekran/anasayfa-mobil-acik.jpg" alt="Açık tema" width="200"> | <img src="docs/ekran/anasayfa-mobil-koyu.jpg" alt="Koyu tema" width="200"> |
+| Filmler | <img src="docs/ekran/filmler-mobil-acik.jpg" alt="Açık tema" width="200"> | <img src="docs/ekran/filmler-mobil-koyu.jpg" alt="Koyu tema" width="200"> |
+| Profil | <img src="docs/ekran/profil-mobil-acik.jpg" alt="Açık tema" width="200"> | <img src="docs/ekran/profil-mobil-koyu.jpg" alt="Koyu tema" width="200"> |
+| Liderlik tablosu | <img src="docs/ekran/liderlik-mobil-acik.jpg" alt="Açık tema" width="200"> | <img src="docs/ekran/liderlik-mobil-koyu.jpg" alt="Koyu tema" width="200"> |
 
 ## Kim neyi geliştirdi
 
 | Eren Güven | Melih Atahan Akgün |
 |---|---|
-| Kayıt ve giriş | Film listesi, izleme kaydı ve yorum |
-| Roller ve yetki kontrolü | Puan, seviye, rozet ve görev hesabı |
-| Yönetici paneli (rozet ve görev yönetimi) | Oyuncu profili ve ilerleme çubuğu |
-| Liderlik tablosu ve Route Handler | Anlık bildirimler |
+| Kayıt ve giriş, roller ve yetki kontrolü | Canlı adreste deneme |
+| Yönetici paneli (rozet ve görev yönetimi) | |
+| Film listesi, izleme kaydı ve yorum | |
+| Puan, seviye, rozet ve görev hesabı | |
+| Liderlik tablosu ve Route Handler | |
+| Profil, ilerleme çubuğu ve anlık bildirim | |
+| Yayına alma, README ve ekran görüntüleri | |
 
-Veritabanı şeması, seed verisi, yayına alma, README ve sunum ortak bölümdür.
+Veritabanı şeması, seed verisi ve sunum ortak bölümdür.
 
 ## Kullanılan araçlar
 
@@ -190,13 +212,16 @@ Veritabanı şeması, seed verisi, yayına alma, README ve sunum ortak bölümd�
 | Auth.js (NextAuth) | Giriş ve oturum |
 | bcryptjs | Parolaları hash'lemek |
 | Zod | Form ve API girdilerini sunucuda doğrulamak |
+| Limelight (Google Fonts) | Başlıkların yazı tipi |
 
 ### Yapay zekâ kullanımı
 
 Bu projede yapay zekâ aracı olarak **Claude Code** kullanıldı. Yararlanılan yerler:
 
 - Proje önerisi, oyunlaştırma kuralları ve veritabanı şemasının hazırlanması
-- Proje kurulumu, seed betiği, kayıt ve giriş, yönetici paneli ve liderlik tablosu kodlarının yazılması ve denenmesi
+- Proje kurulumu, seed betiği, kayıt ve giriş, yönetici paneli, liderlik tablosu, film kaydı ve yorum, puan, seviye, rozet ve görev hesabı, profil ve bildirim kodlarının yazılması ve denenmesi
+- `public/gorseller` klasöründeki seviye, rozet, tür ve sinema çizimlerinin (SVG) hazırlanması
+- README'deki ekran görüntülerinin çekilmesi
 - Kod içindeki açıklama satırları, commit açıklamaları ve bu README
 
 Konu seçimi, kapsam ve iş bölümü kararları grup üyelerine aittir.

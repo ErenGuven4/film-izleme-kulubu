@@ -64,9 +64,12 @@ Yönetici; başlangıç ve bitiş tarihi, hedef ve ödül puanı olan görevler 
 
 | Eren Güven | Melih Atahan Akgün |
 |---|---|
-| Kayıt ve giriş | Film listesi, izleme kaydı ve yorum |
-| Roller ve yetki kontrolü | Puan, seviye, rozet ve görev hesabı |
-| Yönetici paneli (rozet ve görev yönetimi) | Oyuncu profili ve ilerleme çubuğu |
-| Liderlik tablosu ve Route Handler | Anlık bildirimler |
+| Kayıt ve giriş, roller ve yetki kontrolü | Canlı adreste deneme |
+| Yönetici paneli (rozet ve görev yönetimi) | |
+| Film listesi, izleme kaydı ve yorum | |
+| Puan, seviye, rozet ve görev hesabı | |
+| Liderlik tablosu ve Route Handler | |
+| Profil, ilerleme çubuğu ve anlık bildirim | |
+| Yayına alma, README ve ekran görüntüleri | |
 
-**Birlikte:** veritabanı şeması, seed verisi, yayına alma, README, sunum
+**Birlikte:** veritabanı şeması, seed verisi, sunum
