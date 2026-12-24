@@ -55,10 +55,14 @@ const rozetler = [
   { name: "Kulüp Sadığı", description: "4 görev tamamla", icon: "🏅", condition: "QUEST_COUNT", target: 4 },
 ] as const; // as const: koşul adlarının şemadakilerle aynı olmasını denetler
 
+// Yönetici parolası herkese açık kodda durmaz, .env dosyasından gelir
+const yoneticiParola = process.env.YONETICI_PAROLA ?? "";
+if (yoneticiParola.length < 8) throw new Error(".env dosyasına en az 8 karakterlik YONETICI_PAROLA yaz");
+
 // Demo hesapları (yalnızca tanıtım için, gerçek kişilere ait değil)
 const hesaplar = [
   { name: "Demo Oyuncu", email: "oyuncu@example.com", parola: "Oyuncu123!", role: "PLAYER" },
-  { name: "Demo Yönetici", email: "yonetici@example.com", parola: "Yonetici123!", role: "ADMIN" },
+  { name: "Demo Yönetici", email: "yonetici@example.com", parola: yoneticiParola, role: "ADMIN" },
 ] as const;
 
 // Bütün örnek veriyi ekler
@@ -72,12 +76,13 @@ async function main() {
   // Rozetleri ekler, zaten varsa atlar
   await prisma.badge.createMany({ data: [...rozetler], skipDuplicates: true });
 
-  // Demo hesaplarını ekler, zaten varsa dokunmaz
+  // Demo hesaplarını ekler, zaten varsa parolasını yeniler
   for (const { parola, ...hesap } of hesaplar) {
+    const passwordHash = await hash(parola, 10); // Parolayı hash'ler
     await prisma.user.upsert({
       where: { email: hesap.email }, // Bu e-posta var mı diye bakar
-      update: {}, // Varsa hiçbir şeyi değiştirmez
-      create: { ...hesap, passwordHash: await hash(parola, 10) }, // Yoksa parolayı hash'leyip ekler
+      update: { passwordHash }, // Varsa yalnızca parolasını değiştirir
+      create: { ...hesap, passwordHash }, // Yoksa hesabı ekler
     });
   }
 
