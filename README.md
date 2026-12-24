@@ -2,10 +2,9 @@
 
 Web Programlama dersi final projesi. Film izlemeyi puan, seviye ve rozetlerle daha eğlenceli hale getiren bir kulüp uygulaması.
 
-> **Durum:** Proje geliştirme aşamasında. Canlı adres henüz eklenmedi.
-
-- **Canlı adres:** _yayına alınınca eklenecek_
-- **Demo hesapları:** _yayına alınınca eklenecek_
+- **Canlı adres:** https://film-izleme-kulubu.vercel.app
+- **Demo oyuncu hesabı:** `oyuncu@example.com` / `Oyuncu123!`
+- **Demo yönetici hesabı:** `yonetici@example.com` (depo herkese açık olduğu için parolası öğretim elemanına ayrıca iletilir)
 
 ## Amaç ve hedef kullanıcı
 
